@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>shaccerigry — Игры</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/">shaccerigry</a>
+    <a href="/" class="active">Игры</a>
+    <a href="/upload">Загрузить</a>
+    <a href="/settings">Настройки</a>
+    {% if session.get('is_admin') %}
+    <a href="/admin/moderation" class="admin-link">ADMIN</a>
+    {% endif %}
+  </nav>
+
+  <div class="container">
+    <h1>Игры</h1>
+    <p class="subtitle">Одобренные игры сообщества</p>
+
+    {% if games %}
+    <div class="games-grid">
+      {% for g in games %}
+      <div class="game-card">
+        {% if g.cover %}
+        <img src="{{ url_for('uploaded_file', game_id=g.id, filename=g.cover) }}" alt="{{ g.title }}">
+        {% else %}
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect fill='%231a1a2e' width='400' height='200'/%3E%3Ctext fill='%2364748b' x='50%25' y='50%25' text-anchor='middle' dy='.3em' font-family='sans-serif' font-size='18'%3EНет обложки%3C/text%3E%3C/svg%3E" alt="Нет обложки">
+        {% endif %}
+        <div class="body">
+          <h3>{{ g.title }}</h3>
+          <p>{{ g.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <h2>Игр пока нет</h2>
+      <p>Станьте первым — <a href="/upload">загрузите игру</a></p>
+    </div>
+    {% endif %}
+  </div>
+
+  <footer>shaccerigry · платформа игр</footer>
+</body>
+</html>

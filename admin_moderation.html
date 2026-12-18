@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Модерация — shaccerigry ADMIN</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/">shaccerigry</a>
+    <a href="/">Игры</a>
+    <a href="/upload">Загрузить</a>
+    <a href="/settings">Настройки</a>
+    <a href="/admin/moderation" class="admin-link active">ADMIN</a>
+  </nav>
+
+  <div class="container">
+    <h1>Модерация</h1>
+    <p class="subtitle">ADMIN → in → modyracya · игры на проверке</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if pending %}
+      {% for g in pending %}
+      <div class="mod-card">
+        {% if g.cover %}
+        <img src="{{ url_for('uploaded_file', game_id=g.id, filename=g.cover) }}" alt="обложка">
+        {% endif %}
+        <h3>{{ g.title }}</h3>
+        <div class="meta">ID: {{ g.id }} · файлов: {{ g.file_count }} · {{ g.created }}</div>
+        <p style="margin-bottom:0.4rem;"><strong>Описание:</strong> {{ g.description }}</p>
+        {% if g.rules %}
+        <p style="color:var(--muted);font-size:0.9rem;"><strong>Правила:</strong> {{ g.rules }}</p>
+        {% endif %}
+
+        <form method="POST" action="/admin/moderate/{{ g.id }}" class="actions">
+          <input type="hidden" name="action" value="approve">
+          <button type="submit" class="btn btn-ok btn-sm">Одобрить</button>
+        </form>
+
+        <form method="POST" action="/admin/moderate/{{ g.id }}" style="margin-top:0.6rem;">
+          <input type="hidden" name="action" value="reject">
+          <label for="errors_{{ g.id }}">Список ошибок (при отклонении)</label>
+          <textarea class="errors-input" id="errors_{{ g.id }}" name="errors" placeholder="Что не так с игрой..."></textarea>
+          <button type="submit" class="btn btn-danger btn-sm" style="margin-top:0.6rem;">Отклонить</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty">
+      <h2>Очередь пуста</h2>
+      <p>Нет игр, ожидающих проверки</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <footer>shaccerigry · панель администратора</footer>
+</body>
+</html>

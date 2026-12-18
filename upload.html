@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Загрузить игру — shaccerigry</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <a class="logo" href="/">shaccerigry</a>
+    <a href="/">Игры</a>
+    <a href="/upload" class="active">Загрузить</a>
+    <a href="/settings">Настройки</a>
+    {% if session.get('is_admin') %}
+    <a href="/admin/moderation" class="admin-link">ADMIN</a>
+    {% endif %}
+  </nav>
+
+  <div class="container">
+    <h1>Загрузить игру</h1>
+    <p class="subtitle">После загрузки игра попадёт на модерацию</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form class="form-card" method="POST" enctype="multipart/form-data">
+      <label for="title">Название *</label>
+      <input type="text" id="title" name="title" required maxlength="80" placeholder="Моя крутая игра">
+
+      <label for="description">Описание *</label>
+      <textarea id="description" name="description" required maxlength="500" placeholder="Кратко о чём игра"></textarea>
+
+      <label for="rules">Правила</label>
+      <textarea id="rules" name="rules" maxlength="1000" placeholder="Как играть (необязательно)"></textarea>
+
+      <label for="cover">Обложка (картинка)</label>
+      <input type="file" id="cover" name="cover" accept="image/*">
+
+      <label for="files">Файлы игры (до 80 файлов)</label>
+      <input type="file" id="files" name="files" multiple>
+
+      <button type="submit" class="btn">Отправить на модерацию</button>
+    </form>
+  </div>
+
+  <footer>shaccerigry · платформа игр</footer>
+</body>
+</html>
